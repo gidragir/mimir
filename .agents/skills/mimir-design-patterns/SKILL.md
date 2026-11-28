@@ -25,8 +25,9 @@ Mimir — многоплатформенный продукт с одним дв
 | Сборка графа объектов | Composition root, внедрение через конструктор | `DaemonRuntime`, `apps/desktop/Main.kt`, `DaemonServiceFactory` |
 | Тестируемые побочные эффекты | Параметры-функции со значениями по умолчанию | `SystemBrowserOpener(osName, launch, browse)` |
 | Хранение состояния | Репозиторий + атомарная запись | `SyncStateStore` → `JsonSyncStateStore`, `writeFileAtomically` (`AtomicFiles.kt`) |
-| Тестовый двойник порта | In-memory фейк в `libs/core/testing` | `InMemoryRemoteStorage`, `FakeMimirUiModel` |
-| Платформенный примитив в `libs/core` | минимальный `expect/actual` | источник случайности, символьные ссылки |
+| Единые алгоритмы синхронизации и криптографии | Канонические реализации строго в `:libs:core` (`commonMain`), переиспользуются демоном, Android, Obsidian и Browser Extension без копирования | `BackgroundSyncCoordinator`, `CanaryVerifier`, `ConflictCopyNaming` |
+| Тестовый двойник порта | Канонический in-memory фейк в `libs/core/testing` (`dev.mimir.core.testing`) — локальные дубли в тестовых пакетах модулей запрещены; тяжёлые фикстуры (`RcloneCipher.fromPassword`) кэшируются через `by lazy` на уровне сьюта | `InMemoryRemoteStorage`, `InMemoryLocalVault`, `TestClock`, `CountingRemoteStorage`, `MutableNetworkState`, `InMemorySecretStore`, `FakeMimirUiModel` |
+| Платформенный примитив в `libs/core` | минимальный `expect/actual` | источник случайности, символьные ссылки, `Sha256` |
 
 ## Рецепт
 

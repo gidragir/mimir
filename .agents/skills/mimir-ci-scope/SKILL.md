@@ -55,6 +55,14 @@ CI Mimir живёт в ~15 файлах ниже. Код приложения (`
 
 Ревьюер или субагент получает дифф, файлы из шага 1 и этот скилл. Обзорную карту проекта (`context_pack all`, `git ls-files | xargs wc`) ему не передавать: для CI из context-init нужны максимум L1 `build-logic` и `packaging`.
 
+## Инварианты CI, упаковки и релиза
+
+- **Матрица `ci.yml` (`detect-changes`)**: коммиты `chore(main): release *` полностью пропускают `ci.yml` (бинарники собирает `release.yml`); релизные PR (`release-please--*`) гоняют `[ubuntu-latest, windows-latest]` с `package_msi=false` для закрытия Required Status Checks; `macos-latest` — только по `schedule` (03:00 UTC) или `workflow_dispatch` (`run_macos=true`). Везде первым идёт `./gradlew ciJvmTests`.
+- **Web UI и ресурсы демона**: Web UI попадает в `static/` демона только при `-Pmimir.bundleWebUi=true` или задачах упаковки (`package*`, `installDist`, `distTar`, `distZip`); `WebUiServedTest` берёт `index.html` через `processTestResources` без Wasm-сборки. В `:apps:web-ui` нет своих `wasmJs*Test` (логика покрыта в `:libs:core:wasmJsNodeTest`, `:libs:client:wasmJsNodeTest`, `:libs:ui:desktopTest`).
+- **Релиз (`release.yml`) и Android APK**: стартует с gate-джобы `verify` (сверка тега с `mimir.version`); `:apps:android:packageReleaseApk` выпускает `mimir-<ver>.apk` при наличии `MIMIR_KEYSTORE_*` или `mimir-<ver>-unsigned.apk` (суффикс обязателен для `GitHubReleasesChannel.classify`); `lintVitalRelease` и `testReleaseUnitTest` отключены. `actions/download-artifact@v4` скачивает строго по именам (`msi`, `apk`, etc.), а `dist/` сплющивается перед `sha256sums.txt`.
+- **Windows Runners и MSI**: экспортировать `JAVA_HOME=$(mise where java | tr '\\' '/')` в `$GITHUB_ENV`/`$GITHUB_PATH`, включать Developer Mode (`AllowDevelopmentWithoutDevLicense=1`), `LongPathsEnabled=1` и `core.symlinks=true`. В `<app>.cfg` лаунчера через `createDistributable` (`appImage`) патчем добавляется `win.norestart=true`; `MajorUpgrade` MSI срабатывает только при росте версии (ошибка 1638 при той же версии).
+- **Karma и Yarn Lockfiles**: общий каталог `gradle/karma.config.d/` (`headless.js` с `--no-sandbox --disable-dev-shm-usage --headless=new`, `mocha-timeout.js` 120 с для scrypt) подключается через `useConfigDirectory`. Пути лок-файлов `YarnRootExtension` и `WasmYarnRootExtension` задаются через `lockFileDirectoryProperty.set(...)` (`gradle/yarn/**`); после правок проверять `./gradlew kotlinNpmInstall kotlinWasmNpmInstall` (в корне не должен появляться `kotlin-js-store/`).
+
 ## Проверка
 
-`mise run ci:fast` (токены + `jactionlint` + `ciJvmTests`). Изменения workflow проверяются `jactionlint --profile correctness` (форк actionlint). Релиз проверяется без публикации: `gh workflow run release.yml --ref <ветка> -f tag=v<версия> -f dry_run=true`.
+`mise run ci:fast` (токены + `skills:check` + `win:test` + `jactionlint --profile correctness` + `ciJvmTests`). Релиз проверяется без публикации: `gh workflow run release.yml --ref <ветка> -f tag=v<версия> -f dry_run=true`.
