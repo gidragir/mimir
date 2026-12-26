@@ -18,8 +18,7 @@ description: Use when adding a new Gradle module to the Mimir monorepo (library,
 5. **Идентификаторы** (имя, версия, id приложения и т. п.) не писать литералами: брать из `gradle.properties` через BuildConfig/`processResources` (см. скилл `mimir-identifiers`). `libs/core` уже генерирует `BuildConfig` в `dev.mimir.core`.
 6. **Направление зависимостей**: точки входа (`:apps:*`) → `:libs:ui` / `:libs:runtime` → `:libs:client` / `:libs:drive` → `:libs:core`. `libs/core` без платформенного кода.
 7. **Тесты первыми** (скилл `test-driven-development`), проверка — скилл `mimir-build-verify` + `./gradlew buildHealth` (проверка графа зависимостей). Модуль не должен ломать сборку без Android SDK и без секретов.
-8. **Документация, CI и AST-индекс**:
+8. **Документация и CI**:
    - Обновить таблицу модулей и «Карту кода» в `AGENTS.md`, `README.md`.
    - При добавлении нового приложения в `apps/<module>` добавить соответствующий фильтр в `.github/workflows/ci.yml` (`detect-changes`).
-   - Обновить базу знаний: `rtk context-init init . --force --with-rtk --compact`.
 9. Роль модуля в архитектуре — по скиллу `mimir-design-patterns` (порт/адаптер, точка входа, composition root); платформы, на которых он собирается и работает, — по `mimir-cross-platform`.
