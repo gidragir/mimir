@@ -27,6 +27,9 @@ mise.local.toml
 .superpowers/
 .worktrees/
 
+# База context-init: строится локально хуком при старте сессии
+/.context-init/
+
 
 # Node
 node_modules/

@@ -7,7 +7,6 @@ on:
       - 'docs/**'
       - 'README.md'
       - 'CHANGELOG.md'
-      - '.context-init/**'
       - '.github/.release-please-manifest.json'
       - '.github/release-please-config.json'
   # Без paths-ignore: гейт `CI status` обязан отчитаться в каждом PR, иначе обязательная проверка
@@ -131,7 +130,6 @@ jobs:
               - '**'
               - '!**/*.md'
               - '!docs/**'
-              - '!.context-init/**'
               - '!LICENSE'
               - '!.github/.release-please-manifest.json'
               - '!.github/release-please-config.json'
@@ -173,7 +171,7 @@ jobs:
                 echo "package_msi=false"
               fi
               if [ "$NON_META" != "true" ]; then
-                # Только документация, *.md, .context-init и конфиги release-please: собирать нечего.
+                # Только документация, *.md и конфиги release-please: собирать нечего.
                 echo 'os_matrix=[]'
               elif [ "$CORE_OR_LIBS" = "true" ] || [ "$DESKTOP" = "true" ]; then
                 echo 'os_matrix=["ubuntu-latest","windows-latest"]'

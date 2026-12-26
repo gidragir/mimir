@@ -1,5 +1,5 @@
 split_threshold_tokens = 20000
-touch_agents_md = true
+touch_agents_md = false
 
 [scope]
 exclude = [
