@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/gidragir/mimir/compare/v0.7.0...v0.7.1) (2026-12-26)
+
+
+### Documentation
+
+* **agents:** rely on the host development cycle ([9178c83](https://github.com/gidragir/mimir/commit/9178c83e365241b66a482a9c96020b56f2685362))
+
 ## [0.7.0](https://github.com/gidragir/mimir/compare/v0.6.0...v0.7.0) (2026-11-16)
 
 
